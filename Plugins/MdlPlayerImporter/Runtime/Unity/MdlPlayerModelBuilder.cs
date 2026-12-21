@@ -40,50 +40,63 @@ namespace HalfLifeTools.MdlPlayerImporter.Unity
             string rootName = CleanObjectName(data.ModelName, "MDL_Player");
             var root = new GameObject(rootName);
 
-            var bones = BuildBoneHierarchy(root, data, scale, out Transform armature);
-            ApplyReferencePoseYaw(data, bones);
-
-            var textures = MdlMaterialFactory.BuildTextures(data.Textures, options);
-            var materials = MdlMaterialFactory.BuildMaterials(textures, data.Textures, options);
-            var meshes = BuildBodyPartMeshes(root, data, bones, materials, options, scale);
-
-            Avatar genericAvatar = null;
-            List<AnimationClip> clips = options.importAnimations
-                ? MdlAnimationBuilder.BuildAnimations(root, armature, data, bones, options, setClipEvents, out genericAvatar)
-                : new List<AnimationClip>(0);
-
-            if (CleanObjectName(data.ModelName, string.Empty).StartsWith("v_", StringComparison.OrdinalIgnoreCase))
-                ApplyIdleSequencePose(data, bones, scale);
-
-            if (options.importAttachments)
-                BuildAttachments(root, data, bones, scale);
-
-            if (options.importHitBoxes)
-                BuildHitBoxes(data, bones, scale, options.hitBoxCollidersAsTriggers);
-
-            var result = new MdlBuildResult
+            try
             {
-                Root = root,
-                GenericAvatar = genericAvatar,
-                Textures = textures,
-                Materials = materials,
-                Meshes = meshes,
-                Clips = clips,
-                AttachedWeapons = new List<GameObject>(),
-                AttachedViewModels = new List<GameObject>()
-            };
+                var bones = BuildBoneHierarchy(root, data, scale, out Transform armature);
+                ApplyReferencePoseYaw(data, bones);
 
-            if (options.importPlayerWeapons && options.pWeaponFiles != null && options.pWeaponFiles.Count > 0)
-            {
-                AttachPlayerWeapons(root, data, bones, options, scale, result, setClipEvents);
+                var textures = MdlMaterialFactory.BuildTextures(data.Textures, options);
+                var materials = MdlMaterialFactory.BuildMaterials(textures, data.Textures, options);
+                var meshes = BuildBodyPartMeshes(root, data, bones, materials, options, scale);
+
+                Avatar genericAvatar = null;
+                List<AnimationClip> clips = options.importAnimations
+                    ? MdlAnimationBuilder.BuildAnimations(root, armature, data, bones, options, setClipEvents, out genericAvatar)
+                    : new List<AnimationClip>(0);
+
+                if (CleanObjectName(data.ModelName, string.Empty).StartsWith("v_", StringComparison.OrdinalIgnoreCase))
+                    ApplyIdleSequencePose(data, bones, scale);
+
+                if (options.importAttachments)
+                    BuildAttachments(root, data, bones, scale);
+
+                if (options.importHitBoxes)
+                    BuildHitBoxes(data, bones, scale, options.hitBoxCollidersAsTriggers);
+
+                var result = new MdlBuildResult
+                {
+                    Root = root,
+                    GenericAvatar = genericAvatar,
+                    Textures = textures,
+                    Materials = materials,
+                    Meshes = meshes,
+                    Clips = clips,
+                    AttachedWeapons = new List<GameObject>(),
+                    AttachedViewModels = new List<GameObject>()
+                };
+
+                if (options.importPlayerWeapons && options.pWeaponFiles != null && options.pWeaponFiles.Count > 0)
+                {
+                    AttachPlayerWeapons(root, data, bones, options, scale, result, setClipEvents);
+                }
+
+                if (options.importViewModelWeapons && options.vWeaponFiles != null && options.vWeaponFiles.Count > 0)
+                {
+                    AttachViewModelWeapons(root, data, options, scale, result, setClipEvents);
+                }
+
+                return result;
             }
-
-            if (options.importViewModelWeapons && options.vWeaponFiles != null && options.vWeaponFiles.Count > 0)
+            catch
             {
-                AttachViewModelWeapons(root, data, options, scale, result, setClipEvents);
+                // Never leave a half-built player hierarchy behind in the scene:
+                // callers only receive a non-null result they can clean up on success.
+                if (Application.isPlaying)
+                    UnityEngine.Object.Destroy(root);
+                else
+                    UnityEngine.Object.DestroyImmediate(root);
+                throw;
             }
-
-            return result;
         }
 
         #region Bones
@@ -662,6 +675,10 @@ namespace HalfLifeTools.MdlPlayerImporter.Unity
                 wOpts.importHitBoxes = false;
                 wOpts.importPlayerWeapons = false;
                 wOpts.pWeaponFiles = null;
+                // Weapons are nested under the player, so AvatarBuilder cannot build a
+                // Generic avatar for them. Use Legacy (own Animation component on the
+                // weapon root) so their clips are playable in any animation mode.
+                wOpts.animationMode = MdlAnimationMode.Legacy;
 
                 var wTextures = MdlMaterialFactory.BuildTextures(wData.Textures, wOpts);
                 var wMaterials = MdlMaterialFactory.BuildMaterials(wTextures, wData.Textures, wOpts);
@@ -876,6 +893,9 @@ namespace HalfLifeTools.MdlPlayerImporter.Unity
                 vOpts.pWeaponFiles = null;
                 vOpts.vWeaponFiles = null;
                 vOpts.zeroMotionBoneMovement = false;
+                // Viewmodels are nested under the player too: Legacy Animation instead
+                // of a Generic avatar (see AttachPlayerWeapons).
+                vOpts.animationMode = MdlAnimationMode.Legacy;
 
                 var vTextures = MdlMaterialFactory.BuildTextures(vData.Textures, vOpts);
                 var vMaterials = MdlMaterialFactory.BuildMaterials(vTextures, vData.Textures, vOpts);

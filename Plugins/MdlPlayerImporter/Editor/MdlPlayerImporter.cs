@@ -81,7 +81,7 @@ namespace HalfLifeTools.MdlPlayerImporter.Editor
                 for (int i = 0; i < build.Clips.Count; i++)
                 {
                     var clip = build.Clips[i];
-                    if (options.animationMode == MdlAnimationMode.Generic)
+                    if (options.animationMode == MdlAnimationMode.Generic && clip != null && !clip.legacy)
                     {
                         var clipSettings = AnimationUtility.GetAnimationClipSettings(clip);
                         clipSettings.loopTime = clip.wrapMode == WrapMode.Loop;
