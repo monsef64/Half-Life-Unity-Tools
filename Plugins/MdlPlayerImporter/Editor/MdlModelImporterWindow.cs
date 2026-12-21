@@ -27,6 +27,8 @@ namespace HalfLifeTools.MdlPlayerImporter.Editor
         [SerializeField] private MdlImportOptions _advancedOptions = new MdlImportOptions();
 
         private Vector2 _scrollPos;
+        private string _lastStatus;
+        private MessageType _lastStatusType = MessageType.Info;
 
         [MenuItem("Half-Life Tools/Model Importer", priority = 10)]
         public static void ShowWindow()
@@ -189,6 +191,12 @@ namespace HalfLifeTools.MdlPlayerImporter.Editor
                 EditorGUILayout.HelpBox("Selected .mdl file does not exist.", MessageType.Warning);
             }
 
+            if (!string.IsNullOrEmpty(_lastStatus))
+            {
+                GUILayout.Space(6f);
+                EditorGUILayout.HelpBox(_lastStatus, _lastStatusType);
+            }
+
             EditorGUILayout.EndScrollView();
         }
 
@@ -229,6 +237,8 @@ namespace HalfLifeTools.MdlPlayerImporter.Editor
 
         private void ImportModel()
         {
+            _lastStatus = null;
+
             string normalizedOutput = string.IsNullOrWhiteSpace(_outputFolder)
                 ? "Assets/HalfLifeModels"
                 : _outputFolder.Trim().Replace('\\', '/').TrimEnd('/');
@@ -303,6 +313,13 @@ namespace HalfLifeTools.MdlPlayerImporter.Editor
 
             Debug.Log($"[Half-Life Tools] Imported '{savedPrefab.name}' to '{prefabPath}' " +
                       $"(Animations: {clipCount}, HitBoxes: {_generateHitBoxes}, p_weapons: {weaponCount}).");
+
+            _lastStatus = $"Imported '{savedPrefab.name}' to '{prefabPath}'" +
+                          (_spawnInScene
+                              ? " and spawned exactly 1 copy into the active scene."
+                              : " (asset only — nothing was spawned in the scene).") +
+                          $" Animations: {clipCount}, HitBoxes: {_generateHitBoxes}, p_weapons: {weaponCount}.";
+            _lastStatusType = MessageType.Info;
         }
 
         internal static GameObject ImportMdlToPrefabAsset(
@@ -459,7 +476,7 @@ namespace HalfLifeTools.MdlPlayerImporter.Editor
                         AnimationClip clip = build.Clips[i];
                         if (clip == null) continue;
 
-                        if (options.animationMode == MdlAnimationMode.Generic)
+                        if (options.animationMode == MdlAnimationMode.Generic && !clip.legacy)
                         {
                             var settings = AnimationUtility.GetAnimationClipSettings(clip);
                             settings.loopTime = clip.wrapMode == WrapMode.Loop;

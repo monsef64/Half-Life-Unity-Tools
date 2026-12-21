@@ -179,8 +179,12 @@ namespace HalfLifeTools.MdlPlayerImporter.Unity
             {
                 legacyAnim.clip = preferredDefaultClip;
             }
-            else if (!isLegacy && armature != null)
+            else if (!isLegacy && armature != null && root.transform.parent == null)
             {
+                // AvatarBuilder.BuildGenericAvatar requires `root` to be the top-most
+                // parent of its hierarchy ("Transform 'X' must be the top most parent,
+                // found 'Y'"). Attached weapons/viewmodels are nested under the player,
+                // so skip avatar creation there instead of logging an error per weapon.
                 genericAvatar = AvatarBuilder.BuildGenericAvatar(root, armature.name);
                 if (genericAvatar != null)
                     genericAvatar.name = $"{root.name}Avatar";
