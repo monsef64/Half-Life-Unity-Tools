@@ -13,10 +13,11 @@ Standalone Unity plugin for importing GoldSrc (Half-Life 1) `.bsp` (v30) maps wi
 
 ## Usage
 
-1. Install via Unity Package Manager (**Add package from git URL...**):
-   ```
-   https://github.com/monsef64/Half-Life-Unity-Multiplayer-Tools.git?path=/Plugins/BspMapImporter
-   ```
-   Or copy `Plugins/BspMapImporter` into your Unity project's `Assets/` folder.
+1. Install the plugin (requires **Unity 2018.4 LTS or newer** with the **.NET 4.x scripting runtime**; built-in Render Pipeline):
+   - **Unity 2018.4 (recommended)**: copy `Plugins/BspMapImporter` into your Unity project's `Assets/` folder. (2018.4's Package Manager does not support git URLs.)
+   - **Unity 2019.3+**: install via Unity Package Manager (**Add package from git URL...**):
+     ```
+     https://github.com/monsef64/Half-Life-Unity-Tools.git?path=/Plugins/BspMapImporter
+     ```
 2. Open **Half-Life Tools > Settings** and select your Half-Life installation folder and mod folder (e.g. `valve`, `cstrike`).
 3. Open **Half-Life Tools > BSP Map Importer** to import any `.bsp` file from disk into your active scene and/or save as a Prefab + assets, or place a `.bsp` file directly inside `Assets/` to import via Unity's `ScriptedImporter`.

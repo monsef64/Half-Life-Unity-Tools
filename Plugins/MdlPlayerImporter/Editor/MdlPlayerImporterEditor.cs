@@ -1,6 +1,10 @@
 using HalfLifeTools.MdlPlayerImporter.Unity;
 using UnityEditor;
+#if UNITY_2020_2_OR_NEWER
 using UnityEditor.AssetImporters;
+#else
+using UnityEditor.Experimental.AssetImporters;
+#endif
 using UnityEngine;
 
 namespace HalfLifeTools.MdlPlayerImporter.Editor
@@ -27,7 +31,7 @@ namespace HalfLifeTools.MdlPlayerImporter.Editor
                 "and materials using Unity's Legacy Shaders/Diffuse shader.",
                 MessageType.Info);
 
-            EditorGUILayout.Space(4f);
+            GUILayout.Space(4f);
 
             if (_optionsProp != null)
             {
@@ -35,25 +39,25 @@ namespace HalfLifeTools.MdlPlayerImporter.Editor
                 DrawProperty("skinFamily", "Skin Family");
                 DrawProperty("onlyDefaultBodyPartModels", "Only Default BodyPart Models");
 
-                EditorGUILayout.Space(6f);
+                GUILayout.Space(6f);
                 EditorGUILayout.LabelField("Animations", EditorStyles.boldLabel);
                 DrawProperty("importAnimations", "Include Animations");
                 DrawProperty("animationMode", "Animation Mode");
                 DrawProperty("zeroMotionBoneMovement", "Zero Motion Bone Movement");
                 DrawProperty("importAnimationEvents", "Import Animation Events");
 
-                EditorGUILayout.Space(6f);
+                GUILayout.Space(6f);
                 EditorGUILayout.LabelField("Textures & Legacy Diffuse Materials", EditorStyles.boldLabel);
                 DrawProperty("useCutoutForMaskedTextures", "Cutout Diffuse For Masked Textures");
                 DrawProperty("textureFilterMode", "Texture Filter Mode");
 
-                EditorGUILayout.Space(6f);
+                GUILayout.Space(6f);
                 EditorGUILayout.LabelField("Player HitBoxes & Attachments", EditorStyles.boldLabel);
                 DrawProperty("importHitBoxes", "Generate Hitboxes");
                 DrawProperty("hitBoxCollidersAsTriggers", "HitBox Colliders As Triggers");
                 DrawProperty("importAttachments", "Import Attachments");
 
-                EditorGUILayout.Space(6f);
+                GUILayout.Space(6f);
                 EditorGUILayout.LabelField("Player Weapons (p_weapons)", EditorStyles.boldLabel);
                 DrawProperty("importPlayerWeapons", "Import Player p_weapons");
                 DrawProperty("importViewModelWeapons", "Import Viewmodel v_weapons");
@@ -61,7 +65,7 @@ namespace HalfLifeTools.MdlPlayerImporter.Editor
                     MdlImportSettingsWindow.ShowWindow();
             }
 
-            EditorGUILayout.Space(8f);
+            GUILayout.Space(8f);
             serializedObject.ApplyModifiedProperties();
             ApplyRevertGUI();
         }

@@ -42,7 +42,7 @@ namespace HalfLifeTools.BspMapImporter.Editor
         {
             _scrollPos = EditorGUILayout.BeginScrollView(_scrollPos);
 
-            EditorGUILayout.Space(6f);
+            GUILayout.Space(6f);
             EditorGUILayout.LabelField("GoldSrc BSP v30 Map Importer", EditorStyles.boldLabel);
 
             if (!HalfLifeToolsSettings.IsValidHalfLifeFolder())
@@ -53,7 +53,7 @@ namespace HalfLifeTools.BspMapImporter.Editor
                     MessageType.Warning);
                 if (GUILayout.Button("Open Half-Life Settings..."))
                     HalfLifeSettingsWindow.ShowWindow();
-                EditorGUILayout.Space(6f);
+                GUILayout.Space(6f);
             }
             else
             {
@@ -64,7 +64,7 @@ namespace HalfLifeTools.BspMapImporter.Editor
                 if (GUILayout.Button("Settings...", GUILayout.Width(80f)))
                     HalfLifeSettingsWindow.ShowWindow();
                 EditorGUILayout.EndHorizontal();
-                EditorGUILayout.Space(4f);
+                GUILayout.Space(4f);
             }
 
             // Source BSP file
@@ -85,7 +85,7 @@ namespace HalfLifeTools.BspMapImporter.Editor
             GUI.Box(dropArea, "Drag and drop a .bsp file here", EditorStyles.helpBox);
             HandleDragAndDrop(dropArea);
 
-            EditorGUILayout.Space(8f);
+            GUILayout.Space(8f);
 
             // Output options
             EditorGUILayout.LabelField("Import Destination", EditorStyles.boldLabel);
@@ -114,7 +114,7 @@ namespace HalfLifeTools.BspMapImporter.Editor
                 EditorGUILayout.EndHorizontal();
             }
 
-            EditorGUILayout.Space(8f);
+            GUILayout.Space(8f);
 
             // Map import options
             EditorGUILayout.LabelField("Map Import Options", EditorStyles.boldLabel);
@@ -126,7 +126,7 @@ namespace HalfLifeTools.BspMapImporter.Editor
                 "func_illusionary Colliders",
                 _options.illusionaryColliderMode);
 
-            EditorGUILayout.Space(4f);
+            GUILayout.Space(4f);
             EditorGUILayout.LabelField("Occlusion Culling & Map Splitting", EditorStyles.boldLabel);
             _options.splitWorldForOcclusionCulling = EditorGUILayout.Toggle(
                 "Split World into Chunks",
@@ -143,7 +143,7 @@ namespace HalfLifeTools.BspMapImporter.Editor
                 "Mark Occluder/Occludee Static",
                 _options.markStaticForOcclusionCulling);
 
-            EditorGUILayout.Space(4f);
+            GUILayout.Space(4f);
             EditorGUILayout.LabelField("Exact Baked Lightmaps", EditorStyles.boldLabel);
             _options.importLightmaps = EditorGUILayout.Toggle("Import BSP Lightmaps", _options.importLightmaps);
             if (_options.importLightmaps)
@@ -157,14 +157,14 @@ namespace HalfLifeTools.BspMapImporter.Editor
                 _options.dynamicLightWeight = EditorGUILayout.Slider("Dynamic Light Weight", _options.dynamicLightWeight, 0f, 1f);
             }
 
-            EditorGUILayout.Space(4f);
+            GUILayout.Space(4f);
             EditorGUILayout.LabelField("Textures & Skybox", EditorStyles.boldLabel);
             _options.textureFilterMode = (BspTextureFilterMode)EditorGUILayout.EnumPopup("Texture Filter Mode", _options.textureFilterMode);
             _options.importSkybox = EditorGUILayout.Toggle("Import 6-Sided Skybox", _options.importSkybox);
             if (_options.importSkybox)
                 _options.applySkyboxToScene = EditorGUILayout.Toggle("Apply Skybox to Scene", _options.applySkyboxToScene);
 
-            EditorGUILayout.Space(4f);
+            GUILayout.Space(4f);
             EditorGUILayout.LabelField("Light Brushes", EditorStyles.boldLabel);
             _options.createLightsForLightBrushes = EditorGUILayout.Toggle(
                 "Create Lights for Light Brushes",
@@ -178,7 +178,7 @@ namespace HalfLifeTools.BspMapImporter.Editor
                     4.0f);
             }
 
-            EditorGUILayout.Space(4f);
+            GUILayout.Space(4f);
             EditorGUILayout.LabelField("Entities", EditorStyles.boldLabel);
             _options.importEntities = EditorGUILayout.Toggle("Import All Entities", _options.importEntities);
             if (_options.importEntities)
@@ -200,7 +200,7 @@ namespace HalfLifeTools.BspMapImporter.Editor
                 }
             }
 
-            EditorGUILayout.Space(8f);
+            GUILayout.Space(8f);
             EditorGUILayout.BeginHorizontal();
             if (GUILayout.Button("Save as Default Settings"))
             {
@@ -212,7 +212,7 @@ namespace HalfLifeTools.BspMapImporter.Editor
                 BspMapImportSettingsWindow.ShowWindow();
             EditorGUILayout.EndHorizontal();
 
-            EditorGUILayout.Space(12f);
+            GUILayout.Space(12f);
 
             using (new EditorGUI.DisabledScope(string.IsNullOrWhiteSpace(_bspFilePath) || (!_spawnInActiveScene && !_savePrefabAndAssets)))
             {
@@ -222,7 +222,7 @@ namespace HalfLifeTools.BspMapImporter.Editor
 
             if (!string.IsNullOrEmpty(_lastStatus))
             {
-                EditorGUILayout.Space(8f);
+                GUILayout.Space(8f);
                 EditorGUILayout.HelpBox(_lastStatus, _lastStatusType);
             }
 

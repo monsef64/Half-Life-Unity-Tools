@@ -77,7 +77,7 @@ namespace HalfLifeTools.MdlPlayerImporter.Editor
 
             _scrollPos = EditorGUILayout.BeginScrollView(_scrollPos);
 
-            EditorGUILayout.Space(6f);
+            GUILayout.Space(6f);
             EditorGUILayout.LabelField("Half-Life Player Setup", EditorStyles.boldLabel);
             EditorGUILayout.HelpBox(
                 "Sets up a Player into the active scene with hierarchy:\n" +
@@ -85,14 +85,14 @@ namespace HalfLifeTools.MdlPlayerImporter.Editor
                 "Optionally creates a first-person Camera for v_weapons at player eye height.",
                 MessageType.Info);
 
-            EditorGUILayout.Space(6f);
+            GUILayout.Space(6f);
 
             EditorGUILayout.LabelField("Player Model Source", EditorStyles.boldLabel);
             _sourceMode = (ModelSourceMode)GUILayout.Toolbar(
                 (int)_sourceMode,
                 new[] { "Use Existing Prefab / Model", "Import from .mdl File" });
 
-            EditorGUILayout.Space(4f);
+            GUILayout.Space(4f);
 
             if (_sourceMode == ModelSourceMode.ExistingPrefab)
             {
@@ -143,7 +143,7 @@ namespace HalfLifeTools.MdlPlayerImporter.Editor
                 EditorGUILayout.EndHorizontal();
             }
 
-            EditorGUILayout.Space(8f);
+            GUILayout.Space(8f);
             EditorGUILayout.LabelField("Scene Hierarchy & Alignment", EditorStyles.boldLabel);
             _rootName = EditorGUILayout.TextField("Root Name", _rootName);
             _playerModelName = EditorGUILayout.TextField("PlayerModel Name", _playerModelName);
@@ -160,7 +160,7 @@ namespace HalfLifeTools.MdlPlayerImporter.Editor
                 _spawnPosition = SceneView.lastActiveSceneView.pivot;
             EditorGUILayout.EndHorizontal();
 
-            EditorGUILayout.Space(8f);
+            GUILayout.Space(8f);
             EditorGUILayout.LabelField("Viewmodel Camera (v_weapons)", EditorStyles.boldLabel);
             _createViewModelCamera = EditorGUILayout.ToggleLeft("Create Camera for v_weapons", _createViewModelCamera);
             if (_createViewModelCamera)
@@ -180,7 +180,7 @@ namespace HalfLifeTools.MdlPlayerImporter.Editor
                 EditorGUI.indentLevel--;
             }
 
-            EditorGUILayout.Space(8f);
+            GUILayout.Space(8f);
             EditorGUILayout.LabelField("Skin Swapper (Optional)", EditorStyles.boldLabel);
             EditorGUILayout.BeginHorizontal();
             _attachSkinSwapperOnRoot = EditorGUILayout.ToggleLeft("Attach MdlPlayerSkinSwapper on Root", _attachSkinSwapperOnRoot);
@@ -188,7 +188,7 @@ namespace HalfLifeTools.MdlPlayerImporter.Editor
                 MdlSkinSwapperWindow.ShowWindow();
             EditorGUILayout.EndHorizontal();
 
-            EditorGUILayout.Space(12f);
+            GUILayout.Space(12f);
 
             bool canSetup = _sourceMode == ModelSourceMode.ExistingPrefab
                 ? _playerModelPrefab != null
@@ -202,7 +202,7 @@ namespace HalfLifeTools.MdlPlayerImporter.Editor
 
             if (!string.IsNullOrEmpty(_lastStatus))
             {
-                EditorGUILayout.Space(6f);
+                GUILayout.Space(6f);
                 EditorGUILayout.HelpBox(_lastStatus, _lastStatusType);
             }
 

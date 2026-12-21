@@ -53,14 +53,14 @@ namespace HalfLifeTools.MdlPlayerImporter.Editor
 
             _scrollPos = EditorGUILayout.BeginScrollView(_scrollPos);
 
-            EditorGUILayout.Space(6f);
+            GUILayout.Space(6f);
             EditorGUILayout.LabelField("Half-Life Model Importer", EditorStyles.boldLabel);
             EditorGUILayout.HelpBox(
                 "Select a GoldSrc (.mdl v10) player model file from anywhere on disk or in your project. " +
                 "Companion *T.mdl textures and *01.mdl animation files are loaded automatically.",
                 MessageType.Info);
 
-            EditorGUILayout.Space(6f);
+            GUILayout.Space(6f);
 
             // MDL File Picker
             EditorGUILayout.LabelField("Source MDL File", EditorStyles.boldLabel);
@@ -99,7 +99,7 @@ namespace HalfLifeTools.MdlPlayerImporter.Editor
             }
             EditorGUILayout.EndHorizontal();
 
-            EditorGUILayout.Space(8f);
+            GUILayout.Space(8f);
 
             // Main Checkboxes
             EditorGUILayout.LabelField("Import Options", EditorStyles.boldLabel);
@@ -143,7 +143,7 @@ namespace HalfLifeTools.MdlPlayerImporter.Editor
                 MdlImportSettingsWindow.ShowWindow();
             EditorGUILayout.EndHorizontal();
 
-            EditorGUILayout.Space(6f);
+            GUILayout.Space(6f);
 
             // Advanced Settings
             _showAdvanced = EditorGUILayout.Foldout(_showAdvanced, "Advanced Settings", true);
@@ -154,7 +154,7 @@ namespace HalfLifeTools.MdlPlayerImporter.Editor
                 _advancedOptions.skinFamily = EditorGUILayout.IntField("Skin Family", _advancedOptions.skinFamily);
                 _advancedOptions.onlyDefaultBodyPartModels = EditorGUILayout.Toggle("Only Default BodyPart Models", _advancedOptions.onlyDefaultBodyPartModels);
 
-                EditorGUILayout.Space(4f);
+                GUILayout.Space(4f);
                 using (new EditorGUI.DisabledScope(!_includeAnimations))
                 {
                     _advancedOptions.animationMode = (MdlAnimationMode)EditorGUILayout.EnumPopup("Animation Mode", _advancedOptions.animationMode);
@@ -162,11 +162,11 @@ namespace HalfLifeTools.MdlPlayerImporter.Editor
                     _advancedOptions.importAnimationEvents = EditorGUILayout.Toggle("Import Animation Events", _advancedOptions.importAnimationEvents);
                 }
 
-                EditorGUILayout.Space(4f);
+                GUILayout.Space(4f);
                 _advancedOptions.useCutoutForMaskedTextures = EditorGUILayout.Toggle("Cutout Diffuse For Masked", _advancedOptions.useCutoutForMaskedTextures);
                 _advancedOptions.textureFilterMode = (MdlTextureFilterMode)EditorGUILayout.EnumPopup("Texture Filter Mode", _advancedOptions.textureFilterMode);
 
-                EditorGUILayout.Space(4f);
+                GUILayout.Space(4f);
                 _advancedOptions.importAttachments = EditorGUILayout.Toggle("Import Attachments", _advancedOptions.importAttachments);
                 using (new EditorGUI.DisabledScope(!_generateHitBoxes))
                 {
@@ -175,7 +175,7 @@ namespace HalfLifeTools.MdlPlayerImporter.Editor
                 EditorGUI.indentLevel--;
             }
 
-            EditorGUILayout.Space(12f);
+            GUILayout.Space(12f);
 
             bool canImport = !string.IsNullOrWhiteSpace(_mdlFilePath) && File.Exists(_mdlFilePath);
             using (new EditorGUI.DisabledScope(!canImport))

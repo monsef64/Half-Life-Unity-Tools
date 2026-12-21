@@ -27,14 +27,16 @@ A standalone Unity plugin for importing GoldSrc (Half-Life 1 / Counter-Strike 1.
 
 ## Installation
 
-### Option 1: Unity Package Manager (Git URL)
+Requires **Unity 2018.4 LTS or newer** (targets **Unity 2018.4.36f1**) with the **.NET 4.x scripting runtime** (Project Settings > Player > Other Settings) and the built-in Render Pipeline.
+
+### Option 1: Copy Plugin Folder (recommended for Unity 2018.4)
+Copy the `Plugins/MdlPlayerImporter` folder into your Unity project's `Assets/Plugins/` (or `Assets/HalfLifeTools/`) directory. Unity 2018.4's Package Manager does not support git URLs, so copying the folder is the supported install method on 2018.4.
+
+### Option 2: Unity Package Manager (Git URL, Unity 2019.3+)
 In Unity, open **Window → Package Manager → + → Add package from git URL...** and enter:
 ```
-https://github.com/monsef64/Half-Life-Unity-Multiplayer-Tools.git?path=/Plugins/MdlPlayerImporter
+https://github.com/monsef64/Half-Life-Unity-Tools.git?path=/Plugins/MdlPlayerImporter
 ```
-
-### Option 2: Copy Plugin Folder
-Copy the `Plugins/MdlPlayerImporter` folder into your Unity project's `Assets/Plugins/` (or `Assets/HalfLifeTools/`) directory.
 
 ## Usage
 

@@ -42,12 +42,12 @@ namespace HalfLifeTools.MdlPlayerImporter.Editor
             EditorGUILayout.PropertyField(_createMissingExtraBonesProp, new GUIContent("Create Missing Extra Bones"));
             EditorGUILayout.PropertyField(_currentSkinIndexProp, new GUIContent("Current Skin Index"));
 
-            EditorGUILayout.Space(4f);
+            GUILayout.Space(4f);
             EditorGUILayout.PropertyField(_skinPrefabsProp, new GUIContent("Skin Prefabs"), true);
 
             serializedObject.ApplyModifiedProperties();
 
-            EditorGUILayout.Space(8f);
+            GUILayout.Space(8f);
             EditorGUILayout.LabelField("Quick Skin Switch (Preserves Bones)", EditorStyles.boldLabel);
 
             using (new EditorGUI.DisabledScope(swapper.SkinPrefabs == null || swapper.SkinPrefabs.Count == 0))
@@ -69,7 +69,7 @@ namespace HalfLifeTools.MdlPlayerImporter.Editor
 
                 if (swapper.SkinPrefabs != null && swapper.SkinPrefabs.Count > 0)
                 {
-                    EditorGUILayout.Space(4f);
+                    GUILayout.Space(4f);
                     for (int i = 0; i < swapper.SkinPrefabs.Count; i++)
                     {
                         GameObject prefab = swapper.SkinPrefabs[i];
@@ -93,7 +93,7 @@ namespace HalfLifeTools.MdlPlayerImporter.Editor
                 }
             }
 
-            EditorGUILayout.Space(6f);
+            GUILayout.Space(6f);
             if (GUILayout.Button("Open Skin Swapper Tool..."))
                 MdlSkinSwapperWindow.ShowWindow();
         }
