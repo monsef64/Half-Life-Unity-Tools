@@ -1,9 +1,9 @@
 {
   "name": "com.halflifetools.mdl-player-importer",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "displayName": "Half-Life MDL Player Importer",
-  "description": "Unity plugin for importing GoldSrc (Half-Life) player .mdl models with skeletal animations, hitboxes, attachments, bodygroups, and Unity Legacy Diffuse materials.",
-  "unity": "2020.3",
+  "description": "Unity plugin for importing GoldSrc (Half-Life) player .mdl models with skeletal animations, hitboxes, attachments, bodygroups, and Unity Legacy Diffuse materials. Compatible with Unity 2018.4 LTS and newer.",
+  "unity": "2018.4",
   "license": "MIT",
   "keywords": [
     "half-life",

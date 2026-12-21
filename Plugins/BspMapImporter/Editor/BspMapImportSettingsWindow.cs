@@ -42,13 +42,13 @@ namespace HalfLifeTools.BspMapImporter.Editor
 
             _scrollPos = EditorGUILayout.BeginScrollView(_scrollPos);
 
-            EditorGUILayout.Space(6f);
+            GUILayout.Space(6f);
             EditorGUILayout.LabelField("BSP Map Import Settings (Defaults)", EditorStyles.boldLabel);
             EditorGUILayout.HelpBox(
                 "Default settings applied when opening Half-Life Tools > BSP Map Importer and when importing new .bsp assets into Assets/.",
                 MessageType.Info);
 
-            EditorGUILayout.Space(6f);
+            GUILayout.Space(6f);
 
             EditorGUI.BeginChangeCheck();
 
@@ -72,7 +72,7 @@ namespace HalfLifeTools.BspMapImporter.Editor
             }
             EditorGUILayout.EndHorizontal();
 
-            EditorGUILayout.Space(6f);
+            GUILayout.Space(6f);
             EditorGUILayout.LabelField("Geometry & Colliders", EditorStyles.boldLabel);
             _options.scale = EditorGUILayout.FloatField("Scale (1 unit = 0.0254m)", _options.scale);
             _options.hideSkyBrushes = EditorGUILayout.Toggle("Hide Sky Brushes", _options.hideSkyBrushes);
@@ -82,13 +82,13 @@ namespace HalfLifeTools.BspMapImporter.Editor
                 "func_illusionary Colliders",
                 _options.illusionaryColliderMode);
 
-            EditorGUILayout.Space(6f);
+            GUILayout.Space(6f);
             EditorGUILayout.LabelField("Occlusion Culling & Map Splitting", EditorStyles.boldLabel);
             _options.splitWorldForOcclusionCulling = EditorGUILayout.Toggle("Split World into Chunks", _options.splitWorldForOcclusionCulling);
             _options.worldChunkSize = EditorGUILayout.Slider("World Chunk Size (m)", _options.worldChunkSize, 4f, 64f);
             _options.markStaticForOcclusionCulling = EditorGUILayout.Toggle("Mark Occluder/Occludee Static", _options.markStaticForOcclusionCulling);
 
-            EditorGUILayout.Space(6f);
+            GUILayout.Space(6f);
             EditorGUILayout.LabelField("Exact Baked Lightmaps", EditorStyles.boldLabel);
             _options.importLightmaps = EditorGUILayout.Toggle("Import BSP Lightmaps", _options.importLightmaps);
             _options.lightmapAtlasSize = EditorGUILayout.IntPopup(
@@ -99,18 +99,18 @@ namespace HalfLifeTools.BspMapImporter.Editor
             _options.lightmapOverbright = EditorGUILayout.Slider("GoldSrc Overbright", _options.lightmapOverbright, 0.5f, 4.0f);
             _options.dynamicLightWeight = EditorGUILayout.Slider("Dynamic Light Weight", _options.dynamicLightWeight, 0f, 1f);
 
-            EditorGUILayout.Space(6f);
+            GUILayout.Space(6f);
             EditorGUILayout.LabelField("Textures & Skybox", EditorStyles.boldLabel);
             _options.textureFilterMode = (BspTextureFilterMode)EditorGUILayout.EnumPopup("Texture Filter Mode", _options.textureFilterMode);
             _options.importSkybox = EditorGUILayout.Toggle("Import 6-Sided Skybox", _options.importSkybox);
             _options.applySkyboxToScene = EditorGUILayout.Toggle("Apply Skybox to Scene", _options.applySkyboxToScene);
 
-            EditorGUILayout.Space(6f);
+            GUILayout.Space(6f);
             EditorGUILayout.LabelField("Light Brushes", EditorStyles.boldLabel);
             _options.createLightsForLightBrushes = EditorGUILayout.Toggle("Create Lights for Light Brushes", _options.createLightsForLightBrushes);
             _options.lightBrushIntensity = EditorGUILayout.Slider("Light Brush Intensity", _options.lightBrushIntensity, 0.1f, 4.0f);
 
-            EditorGUILayout.Space(6f);
+            GUILayout.Space(6f);
             EditorGUILayout.LabelField("Entities", EditorStyles.boldLabel);
             _options.importEntities = EditorGUILayout.Toggle("Import All Entities", _options.importEntities);
             _options.includeBspEntityScript = EditorGUILayout.Toggle("Include Bsp Entity script", _options.includeBspEntityScript);
@@ -124,7 +124,7 @@ namespace HalfLifeTools.BspMapImporter.Editor
                 HalfLifeToolsSettings.SaveBspImportOptions(_options);
             }
 
-            EditorGUILayout.Space(12f);
+            GUILayout.Space(12f);
             if (GUILayout.Button("Reset BSP Map Settings to Defaults", GUILayout.Height(26f)))
             {
                 HalfLifeToolsSettings.ResetBspImportOptions();

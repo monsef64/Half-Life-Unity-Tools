@@ -57,14 +57,14 @@ namespace HalfLifeTools.BspMapImporter.Editor
         {
             _scrollPos = EditorGUILayout.BeginScrollView(_scrollPos);
 
-            EditorGUILayout.Space(6f);
+            GUILayout.Space(6f);
             EditorGUILayout.LabelField("Half-Life Tools Settings", EditorStyles.boldLabel);
             EditorGUILayout.HelpBox(
                 "Select your Half-Life installation folder (containing 'valve', 'cstrike', etc.) so the BSP Map Importer " +
                 "and Model Importer can automatically load WAD texture packs, skyboxes, and entity .mdl assets.",
                 MessageType.Info);
 
-            EditorGUILayout.Space(6f);
+            GUILayout.Space(6f);
 
             // Half-Life Root Folder
             EditorGUILayout.LabelField("Half-Life Installation Folder", EditorStyles.boldLabel);
@@ -104,7 +104,7 @@ namespace HalfLifeTools.BspMapImporter.Editor
                     MessageType.Warning);
             }
 
-            EditorGUILayout.Space(6f);
+            GUILayout.Space(6f);
 
             // Mod Folder Selection
             EditorGUILayout.LabelField("Active Mod / Game Folder", EditorStyles.boldLabel);
@@ -127,7 +127,7 @@ namespace HalfLifeTools.BspMapImporter.Editor
             if (EditorGUI.EndChangeCheck())
                 HalfLifeToolsSettings.ModFolder = _modFolder;
 
-            EditorGUILayout.Space(6f);
+            GUILayout.Space(6f);
 
             // Extra WAD search folders
             EditorGUILayout.LabelField("Additional Search Paths", EditorStyles.boldLabel);
@@ -171,11 +171,11 @@ namespace HalfLifeTools.BspMapImporter.Editor
             // Resource Summary Box
             if (isValid)
             {
-                EditorGUILayout.Space(10f);
+                GUILayout.Space(10f);
                 DrawDetectedResourcesSummary();
             }
 
-            EditorGUILayout.Space(10f);
+            GUILayout.Space(10f);
             if (GUILayout.Button("Clear Settings"))
             {
                 HalfLifeToolsSettings.HalfLifeFolder = string.Empty;

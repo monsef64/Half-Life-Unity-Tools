@@ -45,14 +45,14 @@ namespace HalfLifeTools.MdlPlayerImporter.Editor
 
             _scrollPos = EditorGUILayout.BeginScrollView(_scrollPos);
 
-            EditorGUILayout.Space(6f);
+            GUILayout.Space(6f);
             EditorGUILayout.LabelField("Half-Life Player Skin Swapper", EditorStyles.boldLabel);
             EditorGUILayout.HelpBox(
                 "Attaches and configures MdlPlayerSkinSwapper on your Player Root.\n" +
                 "Swaps meshes and materials while rebinding SkinnedMeshRenderer bones by name to the live Armature so bones, animations, and p_weapons never break.",
                 MessageType.Info);
 
-            EditorGUILayout.Space(6f);
+            GUILayout.Space(6f);
             EditorGUILayout.LabelField("Target Player (Root or PlayerModel)", EditorStyles.boldLabel);
             EditorGUILayout.BeginHorizontal();
             _targetPlayerObject = (GameObject)EditorGUILayout.ObjectField(
@@ -68,7 +68,7 @@ namespace HalfLifeTools.MdlPlayerImporter.Editor
 
             if (_targetPlayerObject != null && swapper == null)
             {
-                EditorGUILayout.Space(4f);
+                GUILayout.Space(4f);
                 if (GUILayout.Button("Attach MdlPlayerSkinSwapper Script to Target", GUILayout.Height(28f)))
                 {
                     swapper = Undo.AddComponent<MdlPlayerSkinSwapper>(_targetPlayerObject);
@@ -86,7 +86,7 @@ namespace HalfLifeTools.MdlPlayerImporter.Editor
                     $"Active Swapper: '{swapper.gameObject.name}' -> Model: '{(modelRoot != null ? modelRoot.name : "None")}' ({boneCount} bones)",
                     EditorStyles.miniLabel);
 
-                EditorGUILayout.Space(8f);
+                GUILayout.Space(8f);
                 EditorGUILayout.LabelField("Batch Import Player Skins (.mdl Folder)", EditorStyles.boldLabel);
 
                 EditorGUILayout.BeginHorizontal();
@@ -122,7 +122,7 @@ namespace HalfLifeTools.MdlPlayerImporter.Editor
                         ImportSkinsFromFolder(swapper);
                 }
 
-                EditorGUILayout.Space(8f);
+                GUILayout.Space(8f);
                 EditorGUILayout.LabelField("Registered Skin Prefabs (Drag Prefabs or .mdl Here)", EditorStyles.boldLabel);
 
                 EditorGUILayout.BeginHorizontal();
@@ -146,7 +146,7 @@ namespace HalfLifeTools.MdlPlayerImporter.Editor
                 }
                 EditorGUILayout.EndHorizontal();
 
-                EditorGUILayout.Space(4f);
+                GUILayout.Space(4f);
 
                 if (swapper.SkinPrefabs.Count == 0)
                 {
@@ -203,7 +203,7 @@ namespace HalfLifeTools.MdlPlayerImporter.Editor
 
             if (!string.IsNullOrEmpty(_lastStatus))
             {
-                EditorGUILayout.Space(8f);
+                GUILayout.Space(8f);
                 EditorGUILayout.HelpBox(_lastStatus, _lastStatusType);
             }
 

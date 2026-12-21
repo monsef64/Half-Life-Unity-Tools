@@ -51,13 +51,13 @@ namespace HalfLifeTools.MdlPlayerImporter.Editor
 
             _scrollPos = EditorGUILayout.BeginScrollView(_scrollPos);
 
-            EditorGUILayout.Space(6f);
+            GUILayout.Space(6f);
             EditorGUILayout.LabelField("MDL Import Settings (Defaults)", EditorStyles.boldLabel);
             EditorGUILayout.HelpBox(
                 "Default settings applied when opening Half-Life Tools > Model Importer and when importing new .mdl assets into Assets/.",
                 MessageType.Info);
 
-            EditorGUILayout.Space(6f);
+            GUILayout.Space(6f);
 
             EditorGUI.BeginChangeCheck();
 
@@ -82,25 +82,25 @@ namespace HalfLifeTools.MdlPlayerImporter.Editor
             }
             EditorGUILayout.EndHorizontal();
 
-            EditorGUILayout.Space(6f);
+            GUILayout.Space(6f);
             EditorGUILayout.LabelField("Model & Mesh", EditorStyles.boldLabel);
             _options.scale = EditorGUILayout.FloatField("Scale (GoldSrc -> Meters)", _options.scale);
             _options.skinFamily = EditorGUILayout.IntField("Skin Family", _options.skinFamily);
             _options.onlyDefaultBodyPartModels = EditorGUILayout.Toggle("Only Default BodyPart Models", _options.onlyDefaultBodyPartModels);
 
-            EditorGUILayout.Space(6f);
+            GUILayout.Space(6f);
             EditorGUILayout.LabelField("Animations", EditorStyles.boldLabel);
             _options.importAnimations = EditorGUILayout.Toggle("Include Animations", _options.importAnimations);
             _options.animationMode = (MdlAnimationMode)EditorGUILayout.EnumPopup("Animation Mode", _options.animationMode);
             _options.zeroMotionBoneMovement = EditorGUILayout.Toggle("Zero Motion Bone Movement", _options.zeroMotionBoneMovement);
             _options.importAnimationEvents = EditorGUILayout.Toggle("Import Animation Events", _options.importAnimationEvents);
 
-            EditorGUILayout.Space(6f);
+            GUILayout.Space(6f);
             EditorGUILayout.LabelField("Textures & Legacy Diffuse Materials", EditorStyles.boldLabel);
             _options.useCutoutForMaskedTextures = EditorGUILayout.Toggle("Cutout Diffuse For Masked", _options.useCutoutForMaskedTextures);
             _options.textureFilterMode = (MdlTextureFilterMode)EditorGUILayout.EnumPopup("Texture Filter Mode", _options.textureFilterMode);
 
-            EditorGUILayout.Space(6f);
+            GUILayout.Space(6f);
             EditorGUILayout.LabelField("Player HitBoxes & Attachments", EditorStyles.boldLabel);
             _options.importHitBoxes = EditorGUILayout.Toggle("Generate Hitboxes", _options.importHitBoxes);
             _options.hitBoxCollidersAsTriggers = EditorGUILayout.Toggle("HitBox Colliders As Triggers", _options.hitBoxCollidersAsTriggers);
@@ -112,7 +112,7 @@ namespace HalfLifeTools.MdlPlayerImporter.Editor
                 MdlImportSettings.SaveDefaultOptions(_options);
             }
 
-            EditorGUILayout.Space(8f);
+            GUILayout.Space(8f);
             EditorGUILayout.LabelField("Player p_weapons (World Held Models)", EditorStyles.boldLabel);
 
             EditorGUI.BeginChangeCheck();
@@ -122,7 +122,7 @@ namespace HalfLifeTools.MdlPlayerImporter.Editor
             if (EditorGUI.EndChangeCheck())
                 MdlImportSettings.SaveDefaultOptions(_options);
 
-            EditorGUILayout.Space(4f);
+            GUILayout.Space(4f);
             EditorGUILayout.BeginHorizontal();
             if (GUILayout.Button("Select All"))
             {
@@ -141,7 +141,7 @@ namespace HalfLifeTools.MdlPlayerImporter.Editor
             }
             EditorGUILayout.EndHorizontal();
 
-            EditorGUILayout.Space(4f);
+            GUILayout.Space(4f);
             EditorGUILayout.LabelField("Select p_weapons to Import (ordered by game slot):", EditorStyles.miniBoldLabel);
 
             EditorGUI.BeginChangeCheck();
@@ -161,7 +161,7 @@ namespace HalfLifeTools.MdlPlayerImporter.Editor
             if (EditorGUI.EndChangeCheck())
                 MdlImportSettings.SetSelectedPWeaponIds(_selectedWeaponIds);
 
-            EditorGUILayout.Space(10f);
+            GUILayout.Space(10f);
             EditorGUILayout.LabelField("Viewmodel Weapons (v_weapons / First-Person)", EditorStyles.boldLabel);
 
             EditorGUI.BeginChangeCheck();
@@ -171,7 +171,7 @@ namespace HalfLifeTools.MdlPlayerImporter.Editor
             if (EditorGUI.EndChangeCheck())
                 MdlImportSettings.SaveDefaultOptions(_options);
 
-            EditorGUILayout.Space(4f);
+            GUILayout.Space(4f);
             EditorGUILayout.BeginHorizontal();
             if (GUILayout.Button("Select All"))
             {
@@ -190,7 +190,7 @@ namespace HalfLifeTools.MdlPlayerImporter.Editor
             }
             EditorGUILayout.EndHorizontal();
 
-            EditorGUILayout.Space(4f);
+            GUILayout.Space(4f);
             EditorGUILayout.LabelField("Select v_weapons to Import (ordered by game slot):", EditorStyles.miniBoldLabel);
 
             EditorGUI.BeginChangeCheck();
@@ -210,7 +210,7 @@ namespace HalfLifeTools.MdlPlayerImporter.Editor
             if (EditorGUI.EndChangeCheck())
                 MdlImportSettings.SetSelectedVWeaponIds(_selectedViewModelIds);
 
-            EditorGUILayout.Space(12f);
+            GUILayout.Space(12f);
             if (GUILayout.Button("Reset MDL Settings to Defaults", GUILayout.Height(26f)))
             {
                 MdlImportSettings.ResetToDefaults();

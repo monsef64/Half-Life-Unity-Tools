@@ -23,7 +23,7 @@ namespace HalfLifeTools.BspMapImporter.Editor
                     MessageType.Warning);
                 if (GUILayout.Button("Open Half-Life Settings..."))
                     HalfLifeSettingsWindow.ShowWindow();
-                EditorGUILayout.Space(4f);
+                GUILayout.Space(4f);
             }
 
             SerializedProperty opts = serializedObject.FindProperty("options");
@@ -32,7 +32,7 @@ namespace HalfLifeTools.BspMapImporter.Editor
                 EditorGUILayout.PropertyField(opts, true);
             }
 
-            EditorGUILayout.Space(4f);
+            GUILayout.Space(4f);
             if (GUILayout.Button("Open BSP Map Import Settings..."))
                 BspMapImportSettingsWindow.ShowWindow();
 
