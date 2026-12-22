@@ -42,6 +42,9 @@ var _mdl_attachments_cb: CheckBox
 var _mdl_import_weapons_cb: CheckBox
 var _mdl_weapons_grid: GridContainer
 var _mdl_weapon_checkboxes: Dictionary = {}
+var _mdl_import_viewmodels_cb: CheckBox
+var _mdl_v_weapons_grid: GridContainer
+var _mdl_v_weapon_checkboxes: Dictionary = {}
 
 # Tab 2: BSP Map Import Settings
 var _bsp_spawn_cb: CheckBox
@@ -344,6 +347,33 @@ func _build_mdl_tab() -> void:
 	vb.add_child(_mdl_weapons_grid)
 
 	vb.add_child(HSeparator.new())
+	vb.add_child(_make_header("Player v_weapons (First-Person Viewmodels)"))
+
+	_mdl_import_viewmodels_cb = CheckBox.new()
+	_mdl_import_viewmodels_cb.text = "Import Viewmodel v_weapons (first-person, at eye height)"
+	vb.add_child(_mdl_import_viewmodels_cb)
+
+	var vwp_actions := HBoxContainer.new()
+	vb.add_child(vwp_actions)
+	var v_sel_all_btn := Button.new()
+	v_sel_all_btn.text = "Select All"
+	v_sel_all_btn.pressed.connect(func() -> void: _set_all_v_weapon_checkboxes(true))
+	vwp_actions.add_child(v_sel_all_btn)
+	var v_sel_none_btn := Button.new()
+	v_sel_none_btn.text = "Select None"
+	v_sel_none_btn.pressed.connect(func() -> void: _set_all_v_weapon_checkboxes(false))
+	vwp_actions.add_child(v_sel_none_btn)
+	var v_refresh_btn := Button.new()
+	v_refresh_btn.text = "Refresh Mod Viewmodels"
+	v_refresh_btn.pressed.connect(func() -> void: _rebuild_v_weapon_checkboxes(_get_selected_v_weapon_ids()))
+	vwp_actions.add_child(v_refresh_btn)
+
+	_mdl_v_weapons_grid = GridContainer.new()
+	_mdl_v_weapons_grid.columns = 2
+	_mdl_v_weapons_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	vb.add_child(_mdl_v_weapons_grid)
+
+	vb.add_child(HSeparator.new())
 	var reset_btn := Button.new()
 	reset_btn.text = "Reset MDL Settings to Defaults"
 	reset_btn.pressed.connect(func() -> void:
@@ -609,6 +639,12 @@ func _apply_mdl_settings_to_ui(opts: Dictionary) -> void:
 		HalfLifeToolsSettings.default_p_weapon_ids()
 	)
 	_rebuild_weapon_checkboxes(sel_weapons)
+	_mdl_import_viewmodels_cb.button_pressed = bool(opts.get("import_view_model_weapons", false))
+	var sel_v_weapons: PackedStringArray = HalfLifeToolsSettings._coerce_like(
+		opts.get("selected_v_weapons", HalfLifeToolsSettings.default_v_weapon_ids()),
+		HalfLifeToolsSettings.default_v_weapon_ids()
+	)
+	_rebuild_v_weapon_checkboxes(sel_v_weapons)
 
 
 func _rebuild_weapon_checkboxes(selected_ids: PackedStringArray) -> void:
@@ -643,6 +679,43 @@ func _get_selected_weapon_ids() -> PackedStringArray:
 		var wid := String(w["id"]).to_lower()
 		if _mdl_weapon_checkboxes.has(wid):
 			var cb: CheckBox = _mdl_weapon_checkboxes[wid]
+			if cb != null and cb.button_pressed:
+				ids.append(wid)
+	return ids
+
+
+func _rebuild_v_weapon_checkboxes(selected_ids: PackedStringArray) -> void:
+	var selected_set: Dictionary = {}
+	for wid in selected_ids:
+		selected_set[String(wid).strip_edges().to_lower()] = true
+
+	for child in _mdl_v_weapons_grid.get_children():
+		child.queue_free()
+	_mdl_v_weapon_checkboxes.clear()
+
+	for w in HalfLifeToolsSettings.get_available_v_weapons():
+		var wid := String(w["id"]).to_lower()
+		var cb := CheckBox.new()
+		cb.text = String(w["label"])
+		cb.button_pressed = selected_set.has(wid)
+		cb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_mdl_v_weapons_grid.add_child(cb)
+		_mdl_v_weapon_checkboxes[wid] = cb
+
+
+func _set_all_v_weapon_checkboxes(checked: bool) -> void:
+	for wid in _mdl_v_weapon_checkboxes.keys():
+		var cb: CheckBox = _mdl_v_weapon_checkboxes[wid]
+		if cb != null:
+			cb.button_pressed = checked
+
+
+func _get_selected_v_weapon_ids() -> PackedStringArray:
+	var ids := PackedStringArray()
+	for w in HalfLifeToolsSettings.get_available_v_weapons():
+		var wid := String(w["id"]).to_lower()
+		if _mdl_v_weapon_checkboxes.has(wid):
+			var cb: CheckBox = _mdl_v_weapon_checkboxes[wid]
 			if cb != null and cb.button_pressed:
 				ids.append(wid)
 	return ids
@@ -692,6 +765,8 @@ func _collect_mdl_settings_from_ui() -> Dictionary:
 		"import_attachments": _mdl_attachments_cb.button_pressed,
 		"import_player_weapons": _mdl_import_weapons_cb.button_pressed,
 		"selected_p_weapons": _get_selected_weapon_ids(),
+		"import_view_model_weapons": _mdl_import_viewmodels_cb.button_pressed,
+		"selected_v_weapons": _get_selected_v_weapon_ids(),
 	}
 
 

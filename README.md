@@ -2,7 +2,7 @@
 
 Modular Unity plugins and tools for recreating Half-Life multiplayer.
 
-Each Unity plugin lives in its own self-contained folder under `Plugins/` with independent `.asmdef` assemblies and a `package.json` manifest. *(Legacy Godot 4 addon files have been moved to `archive/Godot/`.)*
+Each Unity plugin lives in its own self-contained folder under `Plugins/` with independent `.asmdef` assemblies and a `package.json` manifest. A Godot 4 addon lives in [`Godot/addons/halflife_tools`](Godot/addons/halflife_tools).
 
 ## Unity Plugins
 
@@ -34,6 +34,10 @@ https://github.com/monsef64/Half-Life-Unity-Tools.git?path=/Plugins/MdlPlayerImp
 ```
 https://github.com/monsef64/Half-Life-Unity-Tools.git?path=/Plugins/BspMapImporter
 ```
+
+## Godot 4 Addon
+
+The Godot 4.2+ addon is at [`Godot/addons/halflife_tools`](Godot/addons/halflife_tools) with feature parity to the Unity plugins (`.mdl` / `.bsp` importers, **`p_weapons` & `v_weapons`**, **Player Setup**, **Skin Swapper**, import settings) and ships with an optional **C++ GDExtension** (Linux + Windows x86_64 binaries included) that accelerates `.mdl` parsing and mesh building (~10–30% overall, more on the numeric sub-loops), with automatic fallback to pure GDScript. To install, copy `Godot/addons/halflife_tools` into your project's `res://addons/` folder and enable **Half-Life Tools** in **Project Settings > Plugins**. See the [addon README](Godot/addons/halflife_tools/README.md) for details.
 
 ## License
 

@@ -22,6 +22,8 @@ static func default_options() -> Dictionary:
 		"import_attachments": true,
 		"import_player_weapons": false,
 		"p_weapon_files": [],
+		"import_view_model_weapons": false,
+		"v_weapon_files": [],
 	}
 
 
@@ -79,6 +81,20 @@ static func build(data: Dictionary, options: Dictionary = {}) -> Dictionary:
 		for wc in w_res.get("clips", []):
 			clips.append(wc)
 
+	var attached_viewmodels: Array[Node3D] = []
+	var v_entries: Array = opts.get("v_weapon_files", [])
+	if bool(opts.get("import_view_model_weapons", false)) and not v_entries.is_empty():
+		var v_res := attach_v_weapons(root, data, v_entries, opts)
+		attached_viewmodels = v_res.get("viewmodels", [])
+		for vt in v_res.get("textures", []):
+			textures.append(vt)
+		for vm in v_res.get("materials", []):
+			materials.append(vm)
+		for vmesh in v_res.get("meshes", []):
+			meshes.append(vmesh)
+		for vc in v_res.get("clips", []):
+			clips.append(vc)
+
 	return {
 		"root": root,
 		"skeleton": skeleton,
@@ -87,6 +103,7 @@ static func build(data: Dictionary, options: Dictionary = {}) -> Dictionary:
 		"meshes": meshes,
 		"clips": clips,
 		"attached_weapons": attached_weapons,
+		"attached_viewmodels": attached_viewmodels,
 	}
 
 
@@ -239,7 +256,39 @@ static func _build_bodypart_meshes(
 	return {"meshes": built_meshes}
 
 
+static var _mesh_native: RefCounted = null
+static var _mesh_native_checked := false
+## Test hook: set to true to bypass the native (GDExtension) mesh builder.
+static var _force_gdscript_mesh := false
+
+
+static func _get_mesh_native() -> RefCounted:
+	if _force_gdscript_mesh:
+		return null
+	if not _mesh_native_checked:
+		_mesh_native_checked = true
+		if ClassDB.class_exists("HLToolsNative") and ClassDB.can_instantiate("HLToolsNative"):
+			_mesh_native = ClassDB.instantiate("HLToolsNative")
+	return _mesh_native
+
+
 static func _build_single_model_mesh(
+		model: Dictionary,
+		data: Dictionary,
+		skeleton: Skeleton3D,
+		skin_family: int,
+		scale: float,
+		materials: Array[StandardMaterial3D]) -> ArrayMesh:
+	var native := _get_mesh_native()
+	if native != null:
+		var native_result: Variant = native.call("build_mdl_mesh", model, data, skeleton,
+				skin_family, scale, materials)
+		if native_result is ArrayMesh and (native_result as ArrayMesh).get_surface_count() > 0:
+			return native_result
+	return _build_single_model_mesh_gdscript(model, data, skeleton, skin_family, scale, materials)
+
+
+static func _build_single_model_mesh_gdscript(
 		model: Dictionary,
 		data: Dictionary,
 		skeleton: Skeleton3D,
@@ -559,6 +608,171 @@ static func attach_p_weapons(
 			result["clips"].append(wc)
 
 	return result
+
+
+static func attach_v_weapons(
+		player_root: Node3D,
+		player_data: Dictionary,
+		weapon_entries: Array,
+		options: Dictionary) -> Dictionary:
+	var result := {
+		"viewmodels": [] as Array[Node3D],
+		"textures": [] as Array[ImageTexture],
+		"materials": [] as Array[StandardMaterial3D],
+		"meshes": [] as Array[ArrayMesh],
+		"clips": [] as Array[Animation],
+	}
+	if player_root == null or weapon_entries.is_empty():
+		return result
+
+	var player_file := String(player_data.get("model_name", "")).get_file().to_lower()
+	if player_file.begins_with("p_") or player_file.begins_with("v_") or player_file.begins_with("w_"):
+		return result
+
+	var scale: float = float(options.get("scale", GoldSrcCoordinates.DEFAULT_SCALE))
+	if scale <= 0.0:
+		scale = GoldSrcCoordinates.DEFAULT_SCALE
+
+	var viewmodels_container: Node3D = null
+	var used_vm_names: Dictionary = {}
+
+	for i in range(weapon_entries.size()):
+		var entry = weapon_entries[i]
+		var w_path := ""
+		var w_name := ""
+		if entry is Dictionary:
+			w_path = String(entry.get("path", ""))
+			w_name = String(entry.get("id", ""))
+		elif entry is String:
+			w_path = String(entry)
+
+		if w_path.is_empty() or not FileAccess.file_exists(w_path):
+			continue
+		var w_data := MdlV10Parser.parse_file(w_path)
+		if w_data.is_empty() or bool(w_data.get("is_sequence_group_file", false)):
+			continue
+
+		if viewmodels_container == null:
+			var container := Node3D.new()
+			container.name = "ViewModels"
+			player_root.add_child(container)
+			container.position = _resolve_viewmodel_local_position(player_data, scale)
+			viewmodels_container = container
+
+		var raw_name := w_name if not w_name.is_empty() else w_path.get_file().get_basename()
+		var vm_name := _make_unique_name(_clean_node_name(raw_name, "v_weapon_%d" % i), used_vm_names)
+
+		var v_opts := default_options()
+		for k in options.keys():
+			v_opts[k] = options[k]
+		v_opts["skin_family"] = 0
+		v_opts["import_hitboxes"] = false
+		v_opts["import_player_weapons"] = false
+		v_opts["import_view_model_weapons"] = false
+		v_opts["p_weapon_files"] = []
+		v_opts["v_weapon_files"] = []
+		v_opts["zero_motion_bone_movement"] = false
+
+		var v_root := Node3D.new()
+		v_root.name = vm_name
+		viewmodels_container.add_child(v_root)
+
+		var v_skeleton := Skeleton3D.new()
+		v_skeleton.name = "Skeleton3D"
+		v_root.add_child(v_skeleton)
+		_build_skeleton(v_skeleton, w_data, scale)
+		_align_reference_standing_pose(v_skeleton, w_data)
+
+		var parsed_textures: Array = w_data.get("textures", [])
+		var v_textures := MdlMaterialFactory.build_textures(parsed_textures, v_opts)
+		var v_materials := MdlMaterialFactory.build_materials(v_textures, parsed_textures, v_opts)
+		var mesh_result := _build_bodypart_meshes(v_root, v_skeleton, w_data, v_materials, v_opts, scale)
+		var v_meshes: Array[ArrayMesh] = mesh_result["meshes"]
+		for m in v_meshes:
+			if m != null and not m.resource_name.begins_with(vm_name + "_"):
+				m.resource_name = "%s_%s" % [vm_name, m.resource_name]
+
+		if bool(v_opts.get("import_attachments", true)):
+			_build_attachments(v_skeleton, w_data, scale)
+
+		var v_clips: Array[Animation] = []
+		if bool(v_opts.get("import_animations", true)):
+			v_clips = MdlAnimationBuilder.build_animations(v_root, v_skeleton, w_data, v_opts)
+
+		_apply_idle_sequence_pose(v_skeleton, w_data, scale)
+
+		# Like the normal game, keep only the first viewmodel active initially.
+		v_root.visible = result["viewmodels"].is_empty()
+		result["viewmodels"].append(v_root)
+
+		for vt in v_textures:
+			result["textures"].append(vt)
+		for vm in v_materials:
+			result["materials"].append(vm)
+		for vmesh in v_meshes:
+			result["meshes"].append(vmesh)
+		for vc in v_clips:
+			result["clips"].append(vc)
+
+	return result
+
+
+## Viewmodels sit at the player's eye/view origin. Uses the MDL header EyePosition
+## when it specifies a real standing view height, otherwise a standard fallback.
+static func _resolve_viewmodel_local_position(player_data: Dictionary, scale: float) -> Vector3:
+	var header: Dictionary = player_data.get("header", {})
+	if not header.is_empty():
+		var eye = header.get("eye_position", Vector3.ZERO)
+		if eye is Vector3 and eye.z > 1.0:
+			return GoldSrcCoordinates.pos_to_godot(
+				eye.x, eye.y,
+				eye.z + GoldSrcCoordinates.PLAYER_VIEWMODEL_VERTICAL_OFFSET_UNITS,
+				scale)
+	return GoldSrcCoordinates.get_viewmodel_local_position(scale)
+
+
+## Poses every bone to frame 0 of the idle (or first usable) sequence so
+## viewmodels sit in their first-person pose in Edit Mode too.
+static func _apply_idle_sequence_pose(skeleton: Skeleton3D, data: Dictionary, scale: float) -> void:
+	var sequences: Array = data.get("sequences", [])
+	var bones_data: Array = data.get("bones", [])
+	if sequences.is_empty() or bones_data.is_empty() or skeleton.get_bone_count() == 0:
+		return
+
+	var idle_seq: Dictionary = {}
+	for s in sequences:
+		var bf: Array = s.get("bone_frames", [])
+		if bf.is_empty() or int(s.get("num_frames", 0)) <= 0:
+			continue
+		if idle_seq.is_empty():
+			idle_seq = s
+		var s_name := String(s.get("name", "")).to_lower()
+		if s_name == "idle" or s_name == "idle1":
+			idle_seq = s
+			break
+
+	if idle_seq.is_empty():
+		return
+
+	var frame0: Array = idle_seq["bone_frames"][0]
+	var count := mini(skeleton.get_bone_count(), mini(bones_data.size(), frame0.size()))
+	for b in range(count):
+		var bone: Dictionary = bones_data[b]
+		var frame: Dictionary = frame0[b]
+		var val: Array = bone["value"]
+		var b_scale: Array = bone["scale"]
+		var f_pos: Vector3 = frame["pos"]
+		var f_rot: Vector3 = frame["rot"]
+
+		var gx: float = val[0] + f_pos.x * b_scale[0]
+		var gy: float = val[1] + f_pos.y * b_scale[1]
+		var gz: float = val[2] + f_pos.z * b_scale[2]
+		skeleton.set_bone_pose_position(b, GoldSrcCoordinates.pos_to_godot(gx, gy, gz, scale))
+
+		var rx: float = val[3] + f_rot.x * b_scale[3]
+		var ry: float = val[4] + f_rot.y * b_scale[4]
+		var rz: float = val[5] + f_rot.z * b_scale[5]
+		skeleton.set_bone_pose_rotation(b, GoldSrcCoordinates.rot_to_godot(rx, ry, rz))
 
 
 static func _build_attached_p_weapon(

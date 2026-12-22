@@ -1,0 +1,10 @@
+# Local build tooling / release artifacts (not shipped in the repo)
+.tools/
+dist/
+
+# SCons build state for the GDExtension sources
+Godot/addons/halflife_tools/native/.sconsign.dblite
+Godot/addons/halflife_tools/native/.sconf_temp/
+*.os
+*.o
+__pycache__/

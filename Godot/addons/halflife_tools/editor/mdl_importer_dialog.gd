@@ -25,6 +25,8 @@ var _hitboxes_trigger_cb: CheckBox
 var _import_attachments_cb: CheckBox
 var _import_weapons_cb: CheckBox
 var _weapons_count_label: Label
+var _import_v_weapons_cb: CheckBox
+var _v_weapons_count_label: Label
 var _status_label: Label
 var _file_dialog: EditorFileDialog
 
@@ -187,6 +189,15 @@ func _build_ui() -> void:
 	_weapons_count_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	vb.add_child(_weapons_count_label)
 
+	_import_v_weapons_cb = CheckBox.new()
+	_import_v_weapons_cb.text = "Import Viewmodel v_weapons (first-person)"
+	_import_v_weapons_cb.button_pressed = false
+	vb.add_child(_import_v_weapons_cb)
+
+	_v_weapons_count_label = Label.new()
+	_v_weapons_count_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	vb.add_child(_v_weapons_count_label)
+
 	var actions_row := HBoxContainer.new()
 	vb.add_child(actions_row)
 	var save_def_btn := Button.new()
@@ -241,6 +252,9 @@ func open_dialog() -> void:
 	_import_weapons_cb.button_pressed = bool(defs.get("import_player_weapons", false))
 	var sel_weapons: PackedStringArray = defs.get("selected_p_weapons", HalfLifeToolsSettings.default_p_weapon_ids())
 	_weapons_count_label.text = "Selected weapons in MDL Settings: %d (configure checkboxes via MDL Settings...)" % sel_weapons.size()
+	_import_v_weapons_cb.button_pressed = bool(defs.get("import_view_model_weapons", false))
+	var sel_v_weapons: PackedStringArray = defs.get("selected_v_weapons", HalfLifeToolsSettings.default_v_weapon_ids())
+	_v_weapons_count_label.text = "Selected viewmodels in MDL Settings: %d (configure checkboxes via MDL Settings...)" % sel_v_weapons.size()
 	_status_label.text = ""
 	popup_centered()
 
@@ -261,6 +275,7 @@ func _collect_options() -> Dictionary:
 	opts["hitbox_colliders_as_triggers"] = _hitboxes_trigger_cb.button_pressed
 	opts["import_attachments"] = _import_attachments_cb.button_pressed
 	opts["import_player_weapons"] = _import_weapons_cb.button_pressed
+	opts["import_view_model_weapons"] = _import_v_weapons_cb.button_pressed
 	return opts
 
 
@@ -301,6 +316,10 @@ func _on_import_pressed() -> void:
 		var defs := HalfLifeToolsSettings.get_mdl_import_settings()
 		var sel_weapons: PackedStringArray = defs.get("selected_p_weapons", HalfLifeToolsSettings.default_p_weapon_ids())
 		opts["p_weapon_files"] = HalfLifeToolsSettings.resolve_selected_p_weapon_entries(sel_weapons, path)
+	if bool(opts.get("import_view_model_weapons", false)):
+		var v_defs := HalfLifeToolsSettings.get_mdl_import_settings()
+		var sel_v_weapons: PackedStringArray = v_defs.get("selected_v_weapons", HalfLifeToolsSettings.default_v_weapon_ids())
+		opts["v_weapon_files"] = HalfLifeToolsSettings.resolve_selected_v_weapon_entries(sel_v_weapons, path)
 
 	var result := MdlPlayerModelBuilder.build(mdl_data, opts)
 	var root: Node3D = result.get("root", null)
@@ -312,17 +331,24 @@ func _on_import_pressed() -> void:
 	if _save_scene_cb.button_pressed:
 		saved_path = HalfLifeToolsSettings.save_scene_and_resources(root, result, _output_dir_edit.text.strip_edges())
 
+	var spawned := false
 	if _spawn_in_scene_cb.button_pressed:
-		HalfLifeToolsSettings.spawn_node_in_active_scene(root)
-	else:
+		spawned = HalfLifeToolsSettings.spawn_node_in_active_scene(root)
+	if not spawned:
+		# Never leave an orphaned node behind (asset-only import or no open scene).
 		root.queue_free()
 
 	var wp_count: int = result.get("attached_weapons", []).size()
-	_status_label.text = "Imported '%s': %d meshes, %d materials, %d animations%s.%s" % [
+	var vm_count: int = result.get("attached_viewmodels", []).size()
+	var msg := "Imported '%s': %d meshes, %d materials, %d animations%s%s." % [
 		mdl_data.get("model_name", "MDL"),
 		result.get("meshes", []).size(),
 		result.get("materials", []).size(),
 		result.get("clips", []).size(),
 		(", %d p_weapons" % wp_count) if wp_count > 0 else "",
-		("\nSaved: " + saved_path) if not saved_path.is_empty() else "",
+		(", %d v_weapons" % vm_count) if vm_count > 0 else "",
 	]
+	if not saved_path.is_empty():
+		msg += "\nSaved: " + saved_path
+	msg += " spawned exactly 1 copy into the edited scene." if spawned else " (asset only — nothing was spawned in the scene)."
+	_status_label.text = msg
