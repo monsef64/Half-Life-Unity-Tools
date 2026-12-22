@@ -8,6 +8,24 @@ extends RefCounted
 
 const DEFAULT_SCALE := 0.0254
 
+# GoldSrc player standing eye height above origin (units, +Z up in GoldSrc).
+const PLAYER_STANDING_VIEW_OFFSET_UNITS := 28.0
+# Extra vertical offset applied to the eye position for first-person viewmodels.
+const PLAYER_VIEWMODEL_VERTICAL_OFFSET_UNITS := -1.0
+
+
+## Local-space eye position of a standing player (Godot Y-up), used for the
+## first-person v_weapons camera in Player Setup.
+static func get_player_eye_local_position(scale: float = DEFAULT_SCALE) -> Vector3:
+	var s := scale if scale > 0.0 else DEFAULT_SCALE
+	return Vector3(0.0, PLAYER_STANDING_VIEW_OFFSET_UNITS * s, 0.0)
+
+
+## Local-space position for first-person viewmodels (eye height + viewmodel offset).
+static func get_viewmodel_local_position(scale: float = DEFAULT_SCALE) -> Vector3:
+	var s := scale if scale > 0.0 else DEFAULT_SCALE
+	return Vector3(0.0, (PLAYER_STANDING_VIEW_OFFSET_UNITS + PLAYER_VIEWMODEL_VERTICAL_OFFSET_UNITS) * s, 0.0)
+
 
 static func pos_to_godot(gx: float, gy: float, gz: float, scale: float = DEFAULT_SCALE) -> Vector3:
 	return Vector3(-gy * scale, gz * scale, -gx * scale)

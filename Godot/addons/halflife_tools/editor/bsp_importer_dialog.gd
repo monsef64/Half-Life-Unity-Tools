@@ -447,9 +447,11 @@ func _on_import_pressed() -> void:
 	if _save_scene_cb.button_pressed:
 		saved_path = HalfLifeToolsSettings.save_scene_and_resources(root, result, _output_dir_edit.text.strip_edges())
 
+	var spawned := false
 	if _spawn_in_scene_cb.button_pressed:
-		HalfLifeToolsSettings.spawn_node_in_active_scene(root)
-	else:
+		spawned = HalfLifeToolsSettings.spawn_node_in_active_scene(root)
+	if not spawned:
+		# Never leave an orphaned node behind (asset-only import or no open scene).
 		root.queue_free()
 
 	var missing_tex: Array = bsp_data.get("missing_textures", [])

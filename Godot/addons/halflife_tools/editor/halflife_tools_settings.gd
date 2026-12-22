@@ -32,6 +32,25 @@ const STANDARD_P_WEAPONS := [
 	{"id": "p_squeak", "label": "5. Snark (p_squeak.mdl)", "file": "p_squeak.mdl"},
 ]
 
+# Standard Half-Life 1 v_*.mdl first-person viewmodel weapons in canonical game slot/weapon order.
+const STANDARD_V_WEAPONS := [
+	{"id": "v_crowbar", "label": "1. Crowbar (v_crowbar.mdl)", "file": "v_crowbar.mdl"},
+	{"id": "v_9mmhandgun", "label": "2. 9mm Handgun / Glock (v_9mmhandgun.mdl)", "file": "v_9mmhandgun.mdl"},
+	{"id": "v_357", "label": "2. .357 Magnum (v_357.mdl)", "file": "v_357.mdl"},
+	{"id": "v_9mmar", "label": "3. MP5 / 9mm AR (v_9mmAR.mdl)", "file": "v_9mmAR.mdl"},
+	{"id": "v_shotgun", "label": "3. Shotgun (v_shotgun.mdl)", "file": "v_shotgun.mdl"},
+	{"id": "v_crossbow", "label": "3. Crossbow (v_crossbow.mdl)", "file": "v_crossbow.mdl"},
+	{"id": "v_rpg", "label": "4. RPG (v_rpg.mdl)", "file": "v_rpg.mdl"},
+	{"id": "v_gauss", "label": "4. Gauss / Tau Cannon (v_gauss.mdl)", "file": "v_gauss.mdl"},
+	{"id": "v_egon", "label": "4. Egon / Gluon Gun (v_egon.mdl)", "file": "v_egon.mdl"},
+	{"id": "v_hgun", "label": "4. Hornet Gun (v_hgun.mdl)", "file": "v_hgun.mdl"},
+	{"id": "v_grenade", "label": "5. Hand Grenade (v_grenade.mdl)", "file": "v_grenade.mdl"},
+	{"id": "v_satchel", "label": "5. Satchel Charge (v_satchel.mdl)", "file": "v_satchel.mdl"},
+	{"id": "v_satchel_radio", "label": "5. Satchel Radio (v_satchel_radio.mdl)", "file": "v_satchel_radio.mdl"},
+	{"id": "v_tripmine", "label": "5. Tripmine (v_tripmine.mdl)", "file": "v_tripmine.mdl"},
+	{"id": "v_squeak", "label": "5. Snark (v_squeak.mdl)", "file": "v_squeak.mdl"},
+]
+
 
 static func _es() -> EditorSettings:
 	return EditorInterface.get_editor_settings() if Engine.is_editor_hint() else null
@@ -44,13 +63,23 @@ static func default_p_weapon_ids() -> PackedStringArray:
 	return ids
 
 
+static func default_v_weapon_ids() -> PackedStringArray:
+	var ids := PackedStringArray()
+	for entry in STANDARD_V_WEAPONS:
+		ids.append(String(entry["id"]))
+	return ids
+
+
 static func default_mdl_settings() -> Dictionary:
 	var d := MdlPlayerModelBuilder.default_options()
 	d.erase("p_weapon_files")
+	d.erase("v_weapon_files")
 	d["spawn_in_active_scene"] = true
 	d["save_scene_and_resources"] = true
 	d["import_player_weapons"] = false
 	d["selected_p_weapons"] = default_p_weapon_ids()
+	d["import_view_model_weapons"] = false
+	d["selected_v_weapons"] = default_v_weapon_ids()
 	return d
 
 
@@ -325,6 +354,70 @@ static func resolve_selected_p_weapon_entries(selected_ids: PackedStringArray, p
 	return entries
 
 
+static func get_available_v_weapons() -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	var seen: Dictionary = {}
+	for entry in STANDARD_V_WEAPONS:
+		var id := String(entry["id"]).to_lower()
+		seen[id] = true
+		result.append(entry.duplicate())
+
+	var extras: Array[Dictionary] = []
+	for search_root in get_search_folders_for_current_config(""):
+		var models_dir := _find_subdir_ci(search_root, ["models"])
+		if models_dir.is_empty():
+			continue
+		var da := DirAccess.open(models_dir)
+		if da == null:
+			continue
+		for f in da.get_files():
+			var lower := f.to_lower()
+			if not lower.begins_with("v_") or not lower.ends_with(".mdl"):
+				continue
+			var base_id := f.get_basename().to_lower()
+			if seen.has(base_id):
+				continue
+			seen[base_id] = true
+			extras.append({
+				"id": base_id,
+				"label": "%s (%s)" % [f.get_basename(), f],
+				"file": f,
+			})
+	extras.sort_custom(func(a, b): return String(a["id"]) < String(b["id"]))
+	for e in extras:
+		result.append(e)
+	return result
+
+
+static func resolve_selected_v_weapon_entries(selected_ids: PackedStringArray, player_mdl_path: String = "") -> Array[Dictionary]:
+	var selected_set: Dictionary = {}
+	for s in selected_ids:
+		var key := String(s).strip_edges().to_lower()
+		if not key.is_empty():
+			selected_set[key] = true
+
+	var entries: Array[Dictionary] = []
+	if selected_set.is_empty():
+		return entries
+
+	for w in get_available_v_weapons():
+		var wid := String(w["id"]).to_lower()
+		var wfile := String(w["file"])
+		if not selected_set.has(wid) and not selected_set.has(wfile.to_lower()):
+			continue
+		# resolve_p_weapon_file is a generic file resolver (searches the player's
+		# mdl folder, parent models/ dirs and the configured Half-Life folders).
+		var disk_path := resolve_p_weapon_file(wfile, player_mdl_path)
+		if disk_path.is_empty():
+			continue
+		entries.append({
+			"id": String(w["id"]),
+			"file": wfile,
+			"path": disk_path,
+		})
+	return entries
+
+
 static func is_valid_half_life_folder(folder_path: String = "") -> bool:
 	var root := folder_path if not folder_path.is_empty() else get_half_life_folder()
 	if root.strip_edges().is_empty() or not DirAccess.dir_exists_absolute(root):
@@ -511,16 +604,17 @@ static func ensure_res_dir(res_dir: String) -> void:
 		DirAccess.make_dir_recursive_absolute(abs_dir)
 
 
-static func spawn_node_in_active_scene(node: Node3D) -> void:
+static func spawn_node_in_active_scene(node: Node3D) -> bool:
 	var edited_root := EditorInterface.get_edited_scene_root()
 	if edited_root != null:
 		edited_root.add_child(node)
 		node.owner = edited_root
 		set_owner_recursive(node, edited_root)
 		EditorInterface.edit_node(node)
-	else:
-		# No open scene: just notify user or save as scene
-		push_warning("[Half-Life Tools] No active edited scene is open in Godot. Open or create a 3D scene first, or enable 'Save Scene (.tscn) & Assets'.")
+		return true
+	# No open scene: caller must free `node` so nothing is orphaned.
+	push_warning("[Half-Life Tools] No active edited scene is open in Godot. Open or create a 3D scene first, or enable 'Save Scene (.tscn) & Resources'.")
+	return false
 
 
 static func save_scene_and_resources(root: Node3D, build_result: Dictionary, base_res_folder: String) -> String:
