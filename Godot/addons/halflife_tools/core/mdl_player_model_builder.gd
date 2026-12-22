@@ -256,7 +256,39 @@ static func _build_bodypart_meshes(
 	return {"meshes": built_meshes}
 
 
+static var _mesh_native: RefCounted = null
+static var _mesh_native_checked := false
+## Test hook: set to true to bypass the native (GDExtension) mesh builder.
+static var _force_gdscript_mesh := false
+
+
+static func _get_mesh_native() -> RefCounted:
+	if _force_gdscript_mesh:
+		return null
+	if not _mesh_native_checked:
+		_mesh_native_checked = true
+		if ClassDB.class_exists("HLToolsNative") and ClassDB.can_instantiate("HLToolsNative"):
+			_mesh_native = ClassDB.instantiate("HLToolsNative")
+	return _mesh_native
+
+
 static func _build_single_model_mesh(
+		model: Dictionary,
+		data: Dictionary,
+		skeleton: Skeleton3D,
+		skin_family: int,
+		scale: float,
+		materials: Array[StandardMaterial3D]) -> ArrayMesh:
+	var native := _get_mesh_native()
+	if native != null:
+		var native_result: Variant = native.call("build_mdl_mesh", model, data, skeleton,
+				skin_family, scale, materials)
+		if native_result is ArrayMesh and (native_result as ArrayMesh).get_surface_count() > 0:
+			return native_result
+	return _build_single_model_mesh_gdscript(model, data, skeleton, skin_family, scale, materials)
+
+
+static func _build_single_model_mesh_gdscript(
 		model: Dictionary,
 		data: Dictionary,
 		skeleton: Skeleton3D,

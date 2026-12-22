@@ -26,7 +26,28 @@ const MOTION_Y := 0x0002
 const MOTION_Z := 0x0004
 
 
+static var _native: RefCounted = null
+static var _native_checked := false
+## Test hook: set to true to bypass the native (GDExtension) parser.
+static var _force_gdscript := false
+
+
+static func _get_native() -> RefCounted:
+	if _force_gdscript:
+		return null
+	if not _native_checked:
+		_native_checked = true
+		if ClassDB.class_exists("HLToolsNative") and ClassDB.can_instantiate("HLToolsNative"):
+			_native = ClassDB.instantiate("HLToolsNative")
+	return _native
+
+
 static func parse_file(file_path: String) -> Dictionary:
+	var native := _get_native()
+	if native != null:
+		var native_result: Variant = native.call("parse_mdl", file_path)
+		if native_result is Dictionary and not (native_result as Dictionary).is_empty():
+			return native_result
 	var reader := GoldSrcBinaryReader.from_file(file_path)
 	if reader == null:
 		push_error("[MdlV10Parser] Cannot open MDL file: %s" % file_path)

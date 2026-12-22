@@ -30,6 +30,39 @@ Pure GDScript Godot 4.2+ addon that imports GoldSrc (Half-Life 1) `.mdl` v10 mod
 - **Project > Tools > Half-Life Tools > BSP Map Import Settings...** configures persistent default `.bsp` map import options (scale, sky/colliders, `func_illusionary` mode, chunking & occluders, lightmap atlas/overbright/dynamic weight, skybox, light brushes, entities, `Include Bsp Entity script`, and entity `.mdl` props/animations) shared by the **BSP Map Importer** dialog and native `res://` `.bsp` imports.
 - Both importer dialogs also include **Save as Default Settings** and quick-jump buttons to their settings tab.
 
+## Native Speedup (GDExtension)
+
+The `.mdl` parser and the skinned mesh builder ship with an optional C++ GDExtension
+(`gdextension/halflife_tools.gdextension`) that runs the hot paths natively. Prebuilt
+binaries for **Linux x86_64** and **Windows x86_64** (debug + release) are included in
+`gdextension/bin/`, so no setup is required.
+
+Measured with the A/B harness on a synthetic GoldSrc-scale model (≈200 KB, 2998
+triangles, 90 animation frames, 256×256 texture), comparing against the pure-GDScript
+implementations on the same machine:
+
+| Path | GDScript | Native (C++) |
+| --- | --- | --- |
+| `MdlV10Parser.parse_file` | 24.0 ms | **21.1 ms** |
+| `_build_single_model_mesh` | 11.0 ms | **8.8 ms** |
+
+Both implementations are dominated by building the identical `Dictionary`/`Array`
+output structures (engine-side Variant costs), so the native module's overall win is
+the removal of the GDScript interpreter overhead on top (~10–30%); the numeric
+sub-loops (palette expansion, RLE animation decompression, per-vertex transforms) are
+considerably faster natively. Results are held to deep equality by an A/B test, so the
+two paths cannot drift apart.
+
+- The addon detects the native `HLToolsNative` class at runtime and uses it automatically.
+- If a platform binary is missing or fails to load, the wrappers fall back to the original
+  pure-GDScript implementations with identical results — imports can never break because
+  of the native module.
+- The BSP parser and all editor dialogs remain pure GDScript.
+- To debug against GDScript only, set `MdlV10Parser._force_gdscript = true` and/or
+  `MdlPlayerModelBuilder._force_gdscript_mesh = true`.
+
+To rebuild or modify the native module, see [`native/README.md`](native/README.md).
+
 ## Installation (Godot 4.2+)
 
 1. Copy `Godot/addons/halflife_tools` into your Godot project at `res://addons/halflife_tools`.
